@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/x-icon" href="/assets/android-icon-96x96.png" />
+<title>Calculator IDX - NextIDEA
+   </title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0e14;
+  --bg2: #13151e;
+  --bg3: #1a1d28;
+  --bg4: #21253a;
+  --border: rgba(255,255,255,0.06);
+  --border-hi: rgba(255,255,255,0.12);
+  --border-focus: rgba(99,160,255,0.6);
+  --accent: #63a0ff;
+  --accent-dim: rgba(99,160,255,0.12);
+  --green: #3dd68c;
+  --green-dim: rgba(61,214,140,0.1);
+  --red: #f06060;
+  --red-dim: rgba(240,96,96,0.1);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.1);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.1);
+  --text: #e8eaf0;
+  --text2: #7a8099;
+  --text3: #3a3f55;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'Inter', sans-serif;
+  --r: 10px;
+  --r-sm: 6px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* subtle grid bg */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 24px 16px 72px;
+}
+
+/* ── HEADER ── */
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  gap: 16px;
+}
+
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+  width: 38px; height: 38px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.logo-icon svg { width: 22px; height: 22px; }
+.logo-text h1 {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text);
+}
+.logo-text p { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+.header-right { text-align: right; flex-shrink: 0; }
+.clock { font-family: var(--mono); font-size: 14px; color: var(--accent); font-weight: 600; }
+.market-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--bg3);
+  border: 1px solid var(--border-hi);
+}
+.status-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ── TICKER BAR ── */
+.ticker-bar {
+  background: var(--bg2);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.tb-field { flex: 1; min-width: 160px; }
+.tb-field label {
+  display: block;
+  font-size: 10px;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 6px;
+}
+
+.ticker-input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 600;
+  padding: 10px 14px;
+  outline: none;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: border-color 0.2s;
+}
+.ticker-input:focus { border-color: var(--border-focus); }
+.ticker-input::placeholder {
+  color: var(--text3);
+  font-size: 13px;
+  letter-spacing: 0;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.price-pill {
+  background: var(--bg3);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  min-width: 130px;
+}
+.price-pill .pp-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+.price-pill .pp-val { font-family: var(--mono); font-size: 18px; font-weight: 600; }
+.price-pill .pp-sub { font-size: 11px; margin-top: 2px; color: var(--text2); }
+
+/* sector badge inside ticker */
+.sector-badge {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-family: var(--mono);
+  background: var(--purple-dim);
+  color: var(--purple);
+  margin-top: 4px;
+  display: inline-block;
+}
+
+.btn {
+  background: transparent;
+  border: 1px solid var(--border-hi);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  padding: 0 16px;
+  height: 44px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  white-space: nowrap;
+  align-self: flex-end;
+}
+.btn:hover { background: var(--bg4); border-color: var(--border-focus); }
+.btn-primary { background: var(--accent); color: #000; border-color: var(--accent); }
+.btn-primary:hover { opacity: 0.88; background: var(--accent); }
+.btn.loading { opacity: 0.4; pointer-events: none; }
+
+/* ── LIVE STRIP ── */
+.live-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.strip-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+}
+.strip-card .sc-lbl { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 5px; }
+.strip-card .sc-val { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+.strip-card .sc-sub { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* ── SPARK CHART ── */
+.spark-wrap {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 16px;
+  margin-bottom: 16px;
+}
+.spark-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.spark-title { font-size: 11px; color: var(--text2); }
+.spark-legend { display: flex; gap: 12px; }
+.spark-legend span { font-size: 11px; color: var(--text2); display: flex; align-items: center; gap: 5px; }
+.spark-legend i { display: inline-block; width: 16px; height: 2px; border-radius: 1px; }
+canvas#sparkCanvas { width: 100%; height: 100px; display: block; }
+
+/* ── EXPORT PDF BUTTON ── */
+.export-bar {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+.btn-export {
+  background: transparent;
+  border: 1px solid var(--border-hi);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  padding: 0 16px;
+  height: 36px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-export:hover { background: var(--bg4); border-color: var(--border-focus); }
+.btn-export.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+.btn-export.primary:hover { opacity: 0.88; }
+.btn-export svg { width: 14px; height: 14px; }
+
+/* ── PRINT / PDF STYLES ── */
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 11px;
+  }
+
+  body::before { display: none; } /* hilangkan grid bg */
+
+  .ticker-bar, .live-strip, .spark-wrap,
+  .config-row, .inputs-grid, .calc-row,
+  .export-bar, .disclaimer,
+  .btn, .fetch-btn, .search-btn { display: none !important; }
+
+  #results { display: block !important; }
+
+  .app { padding: 0; max-width: 100%; }
+
+  header {
+    border-bottom: 1.5px solid #ddd;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+
+  .logo-icon { background: #1a1a2e !important; }
+  .logo-text h1 { color: #111 !important; }
+  .logo-text p { color: #555 !important; }
+  .clock, .market-pill { display: none; }
+
+  /* PDF Header tambahan */
+  .pdf-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: #f5f7ff;
+    border-radius: 8px;
+    border: 1px solid #dde;
+  }
+  .pdf-header h2 { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-bottom: 3px; }
+  .pdf-header p  { font-size: 11px; color: #666; }
+  .pdf-header .pdf-date { text-align: right; font-size: 11px; color: #666; }
+  .pdf-header .pdf-date strong { display: block; font-size: 13px; color: #1a1a2e; }
+
+  /* Card & background overrides */
+  .res-card, .verdict-bar, .score-section,
+  .visual-section, .detail-card, .conclusion-card,
+  .assumptions-box, .strip-card, .input-section {
+    background: #fff !important;
+    border: 1px solid #ddd !important;
+    break-inside: avoid;
+  }
+
+  .res-card.main-card {
+    background: #f0f4ff !important;
+    border: 1px solid #b8c8ff !important;
+  }
+
+  .assumptions-box {
+    background: #fffbf0 !important;
+    border-color: #f0d080 !important;
+  }
+
+  /* Colors visible on white */
+  .c-green { color: #0a7a4a !important; }
+  .c-red   { color: #c0392b !important; }
+  .c-amber { color: #b8860b !important; }
+  .c-blue  { color: #1a4fa0 !important; }
+  .c-purple{ color: #6a3eb5 !important; }
+
+  .badge-up  { background: #e0f5ec !important; color: #0a7a4a !important; }
+  .badge-dn  { background: #fdecea !important; color: #c0392b !important; }
+  .badge-neu { background: #fef9e7 !important; color: #b8860b !important; }
+  .badge-info{ background: #eaf0ff !important; color: #1a4fa0 !important; }
+
+  .score-bar-track { background: #eee !important; }
+
+  .vbar-track { background: #eee !important; }
+
+  .crit-item { background: #f5f5f5 !important; }
+
+  .zone-item { border: 1px solid #eee !important; }
+
+  /* Grid adjustments untuk print */
+  .res-grid { grid-template-columns: repeat(4, 1fr) !important; }
+  .detail-grid { grid-template-columns: repeat(3, 1fr) !important; }
+  .assum-grid { grid-template-columns: repeat(3, 1fr) !important; }
+  .criteria-grid { grid-template-columns: repeat(3, 1fr) !important; }
+
+  /* Page breaks */
+  .score-section { page-break-before: auto; }
+  .detail-grid   { page-break-before: auto; }
+  .conclusion-card { page-break-before: auto; }
+
+  /* Footer di setiap halaman */
+  .pdf-footer {
+    display: block !important;
+    text-align: center;
+    font-size: 10px;
+    color: #999;
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+  }
+}
+
+/* Sembunyikan elemen PDF-only saat layar normal */
+.pdf-header, .pdf-footer { display: none; }
+
+/* ── SECTOR & METHOD SELECTOR ── */
+.config-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.config-card {
+  flex: 1;
+  min-width: 200px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+}
+.config-card label {
+  display: block;
+  font-size: 10px;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+}
+.config-card select {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  padding: 8px 10px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a8099' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+.config-card select:focus { border-color: var(--border-focus); }
+.config-note { font-size: 10px; color: var(--text3); margin-top: 6px; }
+
+/* ── INPUTS GRID ── */
+.inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.input-section {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+}
+
+.sec-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sec-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.n1 { background: var(--accent-dim); color: var(--accent); }
+.n2 { background: var(--green-dim); color: var(--green); }
+.n3 { background: var(--amber-dim); color: var(--amber); }
+.n4 { background: var(--purple-dim); color: var(--purple); }
+
+.sec-title { font-size: 12px; font-weight: 600; }
+.sec-weight {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text2);
+}
+.sec-weight.active { color: var(--accent); font-weight: 600; }
+
+.ifield { margin-bottom: 9px; }
+.ifield:last-child { margin-bottom: 0; }
+.ifield label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 5px;
+}
+.ifield label .tip {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.ifield input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 7px 9px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.ifield input:focus { border-color: var(--border-focus); }
+.ifield input.auto-fill { border-color: rgba(61,214,140,0.3); color: var(--green); }
+.ifield .hint { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+/* ── CALC BUTTON ── */
+.calc-row { margin-bottom: 20px; }
+.calc-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: var(--r);
+  padding: 13px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.calc-btn:hover { opacity: 0.88; }
+
+/* ── RESULTS ── */
+#results { display: none; }
+#results.show { display: block; animation: fadeUp 0.35s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+/* Result summary cards */
+.res-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.res-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+  position: relative;
+}
+.res-card.main-card {
+  grid-column: span 4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(99,160,255,0.04);
+  border-color: rgba(99,160,255,0.25);
+}
+.res-card .rc-lbl { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 7px; }
+.res-card .rc-val { font-family: var(--mono); font-size: 18px; font-weight: 600; }
+.res-card .rc-sub { font-size: 11px; margin-top: 4px; }
+.rc-method-tag {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+/* Verdict */
+.verdict-bar {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.v-icon { font-size: 26px; }
+.v-text h3 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.v-text p { font-size: 12px; color: var(--text2); }
+.v-badges { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Scoring */
+.score-section {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.score-title { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+.score-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.score-num {
+  font-family: var(--mono);
+  font-size: 32px;
+  font-weight: 600;
+  min-width: 60px;
+}
+.score-bar-wrap { flex: 1; }
+.score-bar-track {
+  height: 8px;
+  background: var(--bg3);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+.score-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.score-label { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+.criteria-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.crit-item {
+  background: var(--bg3);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+.crit-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.crit-item .crit-lbl { color: var(--text2); flex: 1; }
+.crit-item .crit-val { font-family: var(--mono); font-weight: 600; font-size: 11px; }
+
+/* Visual bar chart */
+.visual-section {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.vsec-title { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; }
+.vbar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.vbar-row:last-child { margin-bottom: 0; }
+.vbar-key { font-size: 11px; color: var(--text2); width: 88px; text-align: right; flex-shrink: 0; }
+.vbar-track {
+  flex: 1;
+  background: var(--bg3);
+  border-radius: 3px;
+  height: 6px;
+  position: relative;
+  overflow: visible;
+}
+.vbar-fill { height: 6px; border-radius: 3px; transition: width 0.6s cubic-bezier(0.16,1,0.3,1); }
+.vbar-marker {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 14px;
+  background: var(--amber);
+  border-radius: 1px;
+}
+.vbar-num { font-family: var(--mono); font-size: 11px; font-weight: 600; width: 96px; flex-shrink: 0; }
+
+/* Price zones */
+.zones-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.zone-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+}
+
+/* Detail grid */
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.detail-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+}
+.dc-header {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.dc-title { font-size: 12px; font-weight: 600; }
+
+.dc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  gap: 8px;
+}
+.dc-row:last-child { border-bottom: none; }
+.dc-key { color: var(--text2); }
+.dc-val { font-family: var(--mono); font-weight: 600; text-align: right; }
+
+/* Assumptions box */
+.assumptions-box {
+  background: rgba(245,166,35,0.05);
+  border: 1px solid rgba(245,166,35,0.2);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.assum-title { font-size: 11px; color: var(--amber); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.assum-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.assum-item { font-size: 11px; color: var(--text2); }
+.assum-item span { color: var(--amber); font-family: var(--mono); font-weight: 600; }
+
+/* Conclusion */
+.conclusion-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.conc-title { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 12px; }
+.conc-table { width: 100%; border-collapse: collapse; }
+.conc-table tr { border-bottom: 1px solid var(--border); }
+.conc-table tr:last-child { border-bottom: none; }
+.conc-table td { padding: 7px 0; font-size: 12px; }
+.conc-table td:first-child { color: var(--text2); }
+.conc-table td:last-child { text-align: right; font-family: var(--mono); font-weight: 600; }
+
+/* Disclaimer */
+.disclaimer {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--red);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  font-size: 11px;
+  color: var(--text2);
+  line-height: 1.6;
+}
+.disclaimer strong { color: var(--red); }
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--mono);
+}
+.badge-up { background: var(--green-dim); color: var(--green); }
+.badge-dn { background: var(--red-dim); color: var(--red); }
+.badge-neu { background: var(--amber-dim); color: var(--amber); }
+.badge-info { background: var(--accent-dim); color: var(--accent); }
+
+.c-green { color: var(--green); }
+.c-red { color: var(--red); }
+.c-amber { color: var(--amber); }
+.c-blue { color: var(--accent); }
+.c-purple { color: var(--purple); }
+
+/* ── TOOLTIP ── */
+.tooltip-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: help;
+}
+.tooltip-icon {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--bg4);
+  border: 1px solid var(--border-hi);
+  color: var(--text2);
+  font-size: 9px;
+  font-style: normal;
+  font-family: var(--mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.tooltip-box {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e2235;
+  border: 1px solid var(--border-hi);
+  border-radius: 8px;
+  padding: 10px 12px;
+  width: 240px;
+  font-size: 11px;
+  color: var(--text);
+  line-height: 1.6;
+  font-family: var(--sans);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  z-index: 999;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+.tooltip-box::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--border-hi);
+}
+.tooltip-box .tt-source {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--text2);
+}
+.tooltip-box .tt-source span {
+  color: var(--accent);
+  font-family: var(--mono);
+}
+.tooltip-wrap:hover .tooltip-box,
+.tooltip-wrap:focus-within .tooltip-box {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Tooltip muncul ke bawah jika di baris pertama */
+.tooltip-box.below {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+.tooltip-box.below::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: var(--border-hi);
+}
+
+/* ── UTILITY ── */
+@keyframes flash { 0%{opacity:0.3} 100%{opacity:1} }
+.flash { animation: flash 0.4s ease; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 4px; }
+
+@media (max-width: 720px) {
+  .inputs-grid, .res-grid, .detail-grid { grid-template-columns: 1fr; }
+  .live-strip { grid-template-columns: repeat(3, 1fr); }
+  .res-grid .main-card { flex-direction: column; align-items: flex-start; }
+  .criteria-grid { grid-template-columns: 1fr 1fr; }
+  .assum-grid { grid-template-columns: 1fr 1fr; }
+  .zones-grid { grid-template-columns: 1fr; }
+  .ticker-bar { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <img src="/assets/android-icon-96x96.png" alt="Logo" style="width:20px; height:20px">
+      </div>
+      <div class="logo-text">
+        <h1>NextIDEA</h1>
+        <p>Calculator IDX</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="market-pill">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">IDX</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- TICKER BAR -->
+  <div class="ticker-bar">
+    <div class="tb-field">
+      <label>Kode Saham / Nama Emiten</label>
+      <input type="text" id="tickerInput"
+        class="ticker-input"
+        placeholder="Contoh: BBCA / Bank Mandiri"
+        maxlength="40"
+        value="BBCA">
+    </div>
+    <div class="price-pill">
+      <div class="pp-label">Harga Terakhir</div>
+      <div class="pp-val c-green" id="livePriceDisplay">—</div>
+      <div class="pp-sub" id="livePriceChange">—</div>
+      <div id="sectorBadge" class="sector-badge" style="display:none"></div>
+    </div>
+    <div class="price-pill">
+      <div class="pp-label">Volume / Lot</div>
+      <div class="pp-val" id="liveVolDisplay" style="font-size:15px">—</div>
+      <div class="pp-sub" id="livePrevClose">Prev: —</div>
+    </div>
+    <button class="btn" id="searchBtn" onclick="searchAndFetch()">SEARCH</button>
+    <button class="btn btn-primary" id="fetchBtn" onclick="fetchQuote()">↻ REFRESH</button>
+  </div>
+
+  <!-- LIVE STRIP -->
+  <div class="live-strip">
+    <div class="strip-card">
+      <div class="sc-lbl">Open</div>
+      <div class="sc-val" id="s-open">—</div>
+      <div class="sc-sub">Pembukaan</div>
+    </div>
+    <div class="strip-card">
+      <div class="sc-lbl">High</div>
+      <div class="sc-val c-green" id="s-high">—</div>
+      <div class="sc-sub">Tertinggi</div>
+    </div>
+    <div class="strip-card">
+      <div class="sc-lbl">Low</div>
+      <div class="sc-val c-red" id="s-low">—</div>
+      <div class="sc-sub">Terendah</div>
+    </div>
+    <div class="strip-card">
+      <div class="sc-lbl">52-Week</div>
+      <div class="sc-val" id="s-52wk" style="font-size:11px; line-height:1.4">—</div>
+      <div class="sc-sub">Low — High</div>
+    </div>
+    <div class="strip-card">
+      <div class="sc-lbl">Mkt Cap</div>
+      <div class="sc-val c-purple" id="s-mcap">—</div>
+      <div class="sc-sub">Est. Kapitalisasi</div>
+    </div>
+  </div>
+
+  <!-- SPARK -->
+  <div class="spark-wrap">
+    <div class="spark-header">
+      <span class="spark-title">Historis 60 hari — <strong id="sparkTicker" style="color:var(--text)">—</strong></span>
+      <div class="spark-legend">
+        <span><i style="background:var(--green)"></i>Harga aktual</span>
+        <span><i style="background:var(--accent); border-top:1px dashed var(--accent); border-radius:0; height:0"></i>Nilai wajar</span>
+      </div>
+    </div>
+    <canvas id="sparkCanvas" height="80"></canvas>
+  </div>
+
+  <!-- CONFIG ROW: Sektor & Method Overrides -->
+  <div class="config-row">
+    <div class="config-card">
+      <label>Sektor Emiten</label>
+      <select id="sectorSelect" onchange="onSectorChange()">
+        <option value="AUTO">🔍 Deteksi Otomatis</option>
+        <option value="BANK">🏦 Perbankan</option>
+        <option value="CONSUMER">🛒 Consumer Goods</option>
+        <option value="TELCO">📡 Telekomunikasi</option>
+        <option value="PROPERTY">🏠 Properti & RE</option>
+        <option value="MINING">⛏️ Pertambangan</option>
+        <option value="ENERGY">⚡ Energi</option>
+        <option value="HEALTHCARE">🏥 Kesehatan</option>
+        <option value="INFRA">🏗️ Infrastruktur</option>
+        <option value="TECH">💻 Teknologi</option>
+        <option value="NONBANK">📊 Lain-lain</option>
+      </select>
+      <div class="config-note" id="sectorNote">PER, PBV, dan bobot metode akan disesuaikan otomatis.</div>
+    </div>
+    <div class="config-card">
+      <label>Margin of Safety Target (%)</label>
+      <select id="mosTarget">
+        <option value="20">20% — Konservatif (Graham)</option>
+        <option value="30" selected>30% — Standar Investor Value</option>
+        <option value="40">40% — Agresif Murah</option>
+        <option value="0">0% — Fair Value Saja</option>
+      </select>
+      <div class="config-note">Zona beli = harga wajar × (1 − MoS%).</div>
+    </div>
+    <div class="config-card">
+      <label>Risk Profile / Suku Bunga Bebas Risiko</label>
+      <select id="riskProfile" onchange="onRiskProfileChange()">
+        <option value="9">9% — Risk-Free ~6.5% (BI Rate saat ini)</option>
+        <option value="10" selected>10% — Standar IDX Beta 1.0</option>
+        <option value="12">12% — Moderat (Saham Volatile)</option>
+        <option value="14">14% — Tinggi (Saham Spekulatif)</option>
+        <option value="CUSTOM">Custom...</option>
+      </select>
+      <div class="config-note">Required Rate of Return untuk DCF &amp; Graham.</div>
+    </div>
+  </div>
+
+  <!-- INPUT SECTIONS -->
+  <div class="inputs-grid">
+
+    <!-- PER METHOD -->
+    <div class="input-section">
+      <div class="sec-header">
+        <div class="sec-num n1">PER</div>
+        <span class="sec-title">Metode Price/Earnings</span>
+        <span class="sec-weight" id="w-per">—%</span>
+      </div>
+      <div class="ifield">
+        <label>EPS TTM (Rp) <span class="tip">Trailing 12 Month</span></label>
+        <input type="number" id="i-eps" value="0" step="1">
+        <div class="hint">Diisi otomatis dari API bila tersedia</div>
+      </div>
+      <div class="ifield">
+        <label>PER Historis Rata-rata (x) <span class="tip">5-yr avg</span></label>
+        <input type="number" id="i-per" value="15" step="0.1">
+        <div class="hint" id="per-bench">—</div>
+      </div>
+      <div class="ifield">
+        <label>PER Industri / Peers (x)</label>
+        <input type="number" id="i-per-ind" value="12" step="0.1">
+        <div class="hint">Dipakai sebagai cross-check PER wajar</div>
+      </div>
+      <div class="ifield" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border)">
+        <label style="text-transform:none; letter-spacing:0; font-size:11px; color:var(--text2)">Graham Number (formula akar)</label>
+        <div id="graham-number" style="font-family:var(--mono); font-size:14px; font-weight:600; color:var(--purple); margin-top:4px">—</div>
+        <div class="hint">√(22.5 × EPS × BVPS) — Graham's classic</div>
+      </div>
+    </div>
+
+    <!-- PBV METHOD -->
+    <div class="input-section">
+      <div class="sec-header">
+        <div class="sec-num n2">PBV</div>
+        <span class="sec-title">Metode Price/Book Value</span>
+        <span class="sec-weight" id="w-pbv">—%</span>
+      </div>
+      <div class="ifield">
+        <label>Book Value per Saham (Rp) <span class="tip">BVPS</span></label>
+        <input type="number" id="i-bvps" value="0" step="10">
+        <div class="hint">Diisi otomatis dari API bila tersedia</div>
+      </div>
+      <div class="ifield">
+        <label>Target PBV Wajar (x)</label>
+        <input type="number" id="i-pbv" value="2" step="0.1">
+        <div class="hint" id="pbv-bench">—</div>
+      </div>
+      <div class="ifield">
+        <label>ROE Perusahaan (%) <span class="tip">trailing</span></label>
+        <input type="number" id="i-roe" value="0" step="0.1">
+        <div class="hint">PBV wajar ≈ ROE / CoE × P = justifikasi valuasi</div>
+      </div>
+      <div class="ifield">
+        <label>Dividend Yield (%) <span class="tip">historis</span></label>
+        <input type="number" id="i-div" value="0" step="0.1">
+        <div class="hint">Dipakai di metode DDM (Bank & high-dividend)</div>
+      </div>
+    </div>
+
+    <!-- DCF METHOD -->
+    <div class="input-section">
+      <div class="sec-header">
+        <div class="sec-num n3">DCF</div>
+        <span class="sec-title">Discounted Cash Flow</span>
+        <span class="sec-weight" id="w-dcf">—%</span>
+      </div>
+      <div class="ifield">
+        <label>EPS / FCF per Saham (Rp) <span class="tip">basis DCF</span></label>
+        <input type="number" id="i-eps-dcf" value="0" step="1">
+        <div class="hint">Gunakan FCF/share bila tersedia, bukan EPS</div>
+      </div>
+      <div class="ifield">
+        <label>Growth Tahap 1 (% /thn) <span class="tip">thn 1-5</span></label>
+        <input type="number" id="i-g1" value="10" step="0.5">
+        <div class="hint">Proyeksi pertumbuhan agresif awal</div>
+      </div>
+      <div class="ifield">
+        <label>Growth Tahap 2 (% /thn) <span class="tip">thn 6-10</span></label>
+        <input type="number" id="i-g2" value="7" step="0.5">
+        <div class="hint">Transisi ke pertumbuhan mature</div>
+      </div>
+      <div class="ifield">
+        <label>Discount Rate / CoE (%)</label>
+        <input type="number" id="i-r" value="10" step="0.1">
+        <div class="hint">CAPM: Rf + Beta × ERP ≈ 10% untuk IDX</div>
+      </div>
+      <div class="ifield">
+        <label>Terminal Growth (% /thn)</label>
+        <input type="number" id="i-pt" value="5" step="0.1">
+        <div class="hint">Max ≈ nominal GDP growth ≈ 5% (IDX)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALC BUTTON -->
+  <div class="calc-row">
+    <button class="calc-btn" onclick="calculate()">⚡ HITUNG VALUASI SEKARANG</button>
+  </div>
+
+  <!-- PDF Header (hanya muncul saat print) -->
+<div class="pdf-header" id="pdf-header">
+  <div>
+    <h2 id="pdf-title">Laporan Valuasi Saham</h2>
+    <p id="pdf-subtitle">Analisis nilai intrinsik multi-metode</p>
+    <p style="margin-top:6px; font-size:10px; color:#999">
+      ⚠ Dokumen ini bersifat edukatif, bukan saran investasi.
+    </p>
+  </div>
+  <div class="pdf-date">
+    <strong id="pdf-date-val">—</strong>
+    Dicetak dari NextIDEA — <span id="pdf-url">—</span>
+  </div>
+</div>
+  <!-- RESULTS -->
+  <div id="results">
+
+    <!-- 4 Method cards + Average -->
+    <div class="res-grid">
+      <div class="res-card">
+        <div class="rc-method-tag badge-info">PER</div>
+        <div class="rc-lbl">Nilai Wajar PER</div>
+        <div class="rc-val c-blue" id="r-per">—</div>
+        <div class="rc-sub" id="r-per-sub">—</div>
+      </div>
+      <div class="res-card">
+        <div class="rc-method-tag badge-up" style="background:var(--green-dim);color:var(--green)">PBV</div>
+        <div class="rc-lbl">Nilai Wajar PBV</div>
+        <div class="rc-val c-green" id="r-pbv">—</div>
+        <div class="rc-sub" id="r-pbv-sub">—</div>
+      </div>
+      <div class="res-card">
+        <div class="rc-method-tag badge-neu">DCF</div>
+        <div class="rc-lbl">Nilai Wajar DCF</div>
+        <div class="rc-val c-amber" id="r-dcf">—</div>
+        <div class="rc-sub" id="r-dcf-sub">—</div>
+      </div>
+      <div class="res-card">
+        <div class="rc-method-tag" style="background:var(--purple-dim);color:var(--purple); font-family:var(--mono); font-size:9px; font-weight:600; padding:2px 6px; border-radius:3px; position:absolute; top:8px; right:10px">GN</div>
+        <div class="rc-lbl">Graham Number</div>
+        <div class="rc-val c-purple" id="r-gn">—</div>
+        <div class="rc-sub" id="r-gn-sub">—</div>
+      </div>
+      <div class="res-card main-card">
+        <div>
+          <div class="rc-lbl">Rata-rata Tertimbang Nilai Wajar</div>
+          <div class="rc-val c-blue" id="r-avg" style="font-size:28px">—</div>
+          <div class="rc-sub" id="r-avg-weights" style="color:var(--text2); margin-top:4px">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="rc-lbl">Margin of Safety saat ini</div>
+          <div class="rc-val" id="r-mos" style="font-size:28px">—</div>
+          <div class="rc-sub" id="r-mos-sub">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="rc-lbl">Harga Pasar</div>
+          <div class="rc-val c-amber" id="r-market">—</div>
+          <div class="rc-sub" id="r-market-sub">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VERDICT -->
+    <div class="verdict-bar" id="r-verdict-bar">
+      <div class="v-icon" id="r-verdict-icon">—</div>
+      <div class="v-text">
+        <h3 id="r-verdict-title">—</h3>
+        <p id="r-verdict-desc">—</p>
+      </div>
+      <div class="v-badges" id="r-verdict-badges"></div>
+    </div>
+
+    <!-- SCORING -->
+    <div class="score-section">
+      <div class="score-title">Skor Valuasi (0–100)</div>
+      <div class="score-meter">
+        <div class="score-num" id="score-num">—</div>
+        <div class="score-bar-wrap">
+          <div class="score-bar-track">
+            <div class="score-bar-fill" id="score-bar" style="width:0%"></div>
+          </div>
+          <div class="score-label" id="score-label">—</div>
+        </div>
+      </div>
+      <div class="criteria-grid" id="criteria-grid"></div>
+    </div>
+
+    <!-- VISUAL BARS -->
+    <div class="visual-section">
+      <div class="vsec-title">Perbandingan Harga vs Nilai — Zona Trading</div>
+      <div id="visual-bars"></div>
+      <div class="zones-grid" id="price-zones"></div>
+    </div>
+
+    <!-- ASSUMPTIONS -->
+    <div class="assumptions-box" id="assumptions-box">
+      <div class="assum-title">⚠ Asumsi Utama Perhitungan</div>
+      <div class="assum-grid" id="assum-grid"></div>
+    </div>
+
+    <!-- DETAIL GRID -->
+    <div class="detail-grid">
+      <div class="detail-card">
+        <div class="dc-header">
+          <div class="sec-num n1">PER</div>
+          <span class="dc-title">Detail Metode PER</span>
+        </div>
+        <div id="detail-per"></div>
+      </div>
+      <div class="detail-card">
+        <div class="dc-header">
+          <div class="sec-num n2">PBV</div>
+          <span class="dc-title">Detail Metode PBV</span>
+        </div>
+        <div id="detail-pbv"></div>
+      </div>
+      <div class="detail-card">
+        <div class="dc-header">
+          <div class="sec-num n3">DCF</div>
+          <span class="dc-title">Detail Metode DCF</span>
+        </div>
+        <div id="detail-dcf"></div>
+      </div>
+    </div>
+
+    <!-- CONCLUSION TABLE -->
+    <div class="conclusion-card">
+      <div class="conc-title">Laporan Ringkas Valuasi</div>
+      <table class="conc-table" id="conc-table"></table>
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="disclaimer">
+      <strong>⚠ Disclaimer:</strong> Kalkulasi ini bersifat edukatif dan <strong>bukan saran investasi</strong>.
+      Valuasi fundamental mengandung banyak asumsi dan uncertainty. Hasil yang diperoleh sangat bergantung
+      pada kualitas data input dan asumsi pertumbuhan. Selalu lakukan riset mandiri (DYOR),
+      perhatikan kondisi makro, sentimen pasar, dan faktor kualitatif sebelum mengambil keputusan.
+      Harga saham bisa turun di bawah nilai intrinsik untuk waktu yang lama.
+    </div>
+
+  </div><!-- /results -->
+  <!-- PDF Footer (hanya muncul saat print) -->
+<div class="pdf-footer" id="pdf-footer">
+  VALUASI.ID — Kalkulator Nilai Intrinsik Saham IDX | Bukan saran investasi
+</div>
+<!-- Export Bar — hanya muncul setelah ada hasil -->
+<div class="export-bar" id="export-bar">
+  <button class="btn-export" onclick="exportPNG()">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="2" y="2" width="12" height="12" rx="2"/>
+      <path d="M5 8l2 2 4-4"/>
+    </svg>
+    Simpan PNG
+  </button>
+  <button class="btn-export primary" onclick="exportPDF()">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M4 2h6l4 4v8a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z"/>
+      <path d="M10 2v4h4M6 9h4M6 12h2"/>
+    </svg>
+    Export PDF
+  </button>
+</div>
+</div><!-- /app -->
+
+<script>
+/* ======================================================
+   CONFIG & HELPERS
+   ====================================================== */
+let sparkPrices = [];
+let fairAvg = 0;
+let currentQuote = null;
+let currentSymbol = 'BBCA.JK';
+let sparkHistoryData = [];
+let detectedSector = 'AUTO';
+
+/* Sector profiles: PER ranges, PBV norms, DCF weight, descriptions */
+const SECTOR_PROFILES = {
+  BANK: {
+    label: 'Perbankan',
+    perLow: 8, perHigh: 16, perDefault: 12,
+    pbvLow: 1.0, pbvHigh: 3.5, pbvDefault: 2.0,
+    weights: { per: 0.20, pbv: 0.50, dcf: 0.10, gn: 0.20 },
+    note: 'Bank IDX: PBV dominan (>50%), Graham Number relevan. DCF terbatas karena modal-based earning.',
+    terminalGrowthMax: 0.055,
+    idxBenchmark: 'BBCA 3.5x PBV, BBRI 2.0x, BMRI 1.8x (2024)'
+  },
+  CONSUMER: {
+    label: 'Consumer Goods',
+    perLow: 18, perHigh: 35, perDefault: 25,
+    pbvLow: 2.0, pbvHigh: 6.0, pbvDefault: 3.5,
+    weights: { per: 0.35, pbv: 0.10, dcf: 0.55, gn: 0 },
+    note: 'Consumer: DCF dominan, PER untuk cross-check. PBV kurang relevan (intangible tinggi).',
+    terminalGrowthMax: 0.06,
+    idxBenchmark: 'UNVR ~40x PER, ICBP ~18x, MYOR ~25x (2024)'
+  },
+  TELCO: {
+    label: 'Telekomunikasi',
+    perLow: 12, perHigh: 22, perDefault: 17,
+    pbvLow: 1.5, pbvHigh: 4.0, pbvDefault: 2.5,
+    weights: { per: 0.25, pbv: 0.15, dcf: 0.60, gn: 0 },
+    note: 'Telco: EV/EBITDA lebih relevan, DCF sebagai proxy. Perhatikan CapEx tinggi.',
+    terminalGrowthMax: 0.05,
+    idxBenchmark: 'TLKM ~15x PER, ISAT ~22x (2024)'
+  },
+  PROPERTY: {
+    label: 'Properti',
+    perLow: 5, perHigh: 15, perDefault: 9,
+    pbvLow: 0.4, pbvHigh: 1.8, pbvDefault: 0.8,
+    weights: { per: 0.20, pbv: 0.45, dcf: 0.35, gn: 0 },
+    note: 'Properti IDX: PBV sering <1x (diskon NAV). Likuiditas rendah, siklus panjang.',
+    terminalGrowthMax: 0.04,
+    idxBenchmark: 'BSDE ~0.5x PBV, SMRA ~0.7x, CTRA ~0.9x (2024)'
+  },
+  MINING: {
+    label: 'Pertambangan',
+    perLow: 5, perHigh: 18, perDefault: 10,
+    pbvLow: 0.6, pbvHigh: 2.5, pbvDefault: 1.2,
+    weights: { per: 0.30, pbv: 0.30, dcf: 0.40, gn: 0 },
+    note: 'Mining: Siklus komoditas dominan. Gunakan harga komoditas asumsi konservatif.',
+    terminalGrowthMax: 0.03,
+    idxBenchmark: 'PTBA ~7x PER, ADRO ~8x, ITMG ~6x (kondisi normal)'
+  },
+  ENERGY: {
+    label: 'Energi',
+    perLow: 8, perHigh: 20, perDefault: 13,
+    pbvLow: 0.8, pbvHigh: 3.0, pbvDefault: 1.5,
+    weights: { per: 0.30, pbv: 0.25, dcf: 0.45, gn: 0 },
+    note: 'Energi: Sangat sensitif harga minyak/gas. EPS volatil. Gunakan siklus rata-rata.',
+    terminalGrowthMax: 0.04,
+    idxBenchmark: 'Sesuaikan dengan harga minyak saat proyeksi'
+  },
+  HEALTHCARE: {
+    label: 'Kesehatan',
+    perLow: 20, perHigh: 45, perDefault: 30,
+    pbvLow: 2.0, pbvHigh: 8.0, pbvDefault: 4.0,
+    weights: { per: 0.30, pbv: 0.10, dcf: 0.60, gn: 0 },
+    note: 'Healthcare: Premium valuasi, DCF dengan growth 10-15% wajar. Long runway.',
+    terminalGrowthMax: 0.06,
+    idxBenchmark: 'SIDO ~25x PER, KLBF ~20x, MIKA ~35x (2024)'
+  },
+  INFRA: {
+    label: 'Infrastruktur',
+    perLow: 10, perHigh: 25, perDefault: 15,
+    pbvLow: 0.8, pbvHigh: 2.5, pbvDefault: 1.5,
+    weights: { per: 0.20, pbv: 0.35, dcf: 0.45, gn: 0 },
+    note: 'Infrastruktur: Concession-based, cashflow stabil. Perhatikan utang dan konsesi.',
+    terminalGrowthMax: 0.045,
+    idxBenchmark: 'JSMR ~15x PER, WSKT ~8x (2024)'
+  },
+  TECH: {
+    label: 'Teknologi',
+    perLow: 25, perHigh: 80, perDefault: 40,
+    pbvLow: 3.0, pbvHigh: 15.0, pbvDefault: 6.0,
+    weights: { per: 0.15, pbv: 0.05, dcf: 0.80, gn: 0 },
+    note: 'Tech: DCF sangat dominan. Growth rate dan terminal value paling sensitif.',
+    terminalGrowthMax: 0.06,
+    idxBenchmark: 'GOTO / BUKA: valuasi masih loss-making, pakai Revenue multiple'
+  },
+  NONBANK: {
+    label: 'Lain-lain',
+    perLow: 10, perHigh: 25, perDefault: 18,
+    pbvLow: 1.0, pbvHigh: 4.0, pbvDefault: 2.0,
+    weights: { per: 0.30, pbv: 0.15, dcf: 0.55, gn: 0 },
+    note: 'Gunakan sesuai karakter emiten.',
+    terminalGrowthMax: 0.05,
+    idxBenchmark: ''
+  }
+};
+
+function getSectorProfile(sym, quote) {
+  const manualSel = document.getElementById('sectorSelect').value;
+  if (manualSel !== 'AUTO') return SECTOR_PROFILES[manualSel] || SECTOR_PROFILES.NONBANK;
+
+  const bankSet = new Set(['BBCA.JK','BBRI.JK','BMRI.JK','BBNI.JK','BRIS.JK','MEGA.JK','BNGA.JK','BDMN.JK','ARTO.JK','BTPS.JK']);
+  const s = (sym || '').toUpperCase();
+  const name = ((quote?.shortName || '') + ' ' + (quote?.longName || '')).toLowerCase();
+  if (bankSet.has(s) || /bank/.test(name)) return SECTOR_PROFILES.BANK;
+  if (/^(TLKM|ISAT|EXCL)\.JK$/.test(s) || /telkom|indosat|telekomunikasi/.test(name)) return SECTOR_PROFILES.TELCO;
+  if (/^(UNVR|ICBP|INDF|MYOR|GOOD|SIDO|KLBF)\.JK$/.test(s) || /unilever|indofood|consumer/.test(name)) return SECTOR_PROFILES.CONSUMER;
+  if (/^(BSDE|SMRA|CTRA|LPKR|PWON|DILD)\.JK$/.test(s) || /properti|real estate/.test(name)) return SECTOR_PROFILES.PROPERTY;
+  if (/^(PTBA|ADRO|ITMG|HRUM|MBAP)\.JK$/.test(s) || /coal|mining|batubara/.test(name)) return SECTOR_PROFILES.MINING;
+  if (/^(MEDC|PGAS|AKRA|ELSA)\.JK$/.test(s) || /energy|gas|oil/.test(name)) return SECTOR_PROFILES.ENERGY;
+  if (/^(KLBF|MIKA|HEAL|SILOAM)\.JK$/.test(s) || /health|pharma|hospital/.test(name)) return SECTOR_PROFILES.HEALTHCARE;
+  if (/^(JSMR|TOWR|MTEL)\.JK$/.test(s)) return SECTOR_PROFILES.INFRA;
+  if (/^(GOTO|BUKA|LIFE)\.JK$/.test(s)) return SECTOR_PROFILES.TECH;
+  return SECTOR_PROFILES.NONBANK;
+}
+
+function fmt(n) {
+  if (!isFinite(n) || n === 0) return '—';
+  return Math.round(n).toLocaleString('id-ID');
+}
+function fmtBig(n) {
+  if (!isFinite(n) || n === 0) return '—';
+  if (n >= 1e12) return (n / 1e12).toFixed(2) + ' T';
+  if (n >= 1e9) return (n / 1e9).toFixed(1) + ' M';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + ' jt';
+  return Math.round(n).toLocaleString('id-ID');
+}
+function fmtVol(n) {
+  if (!isFinite(n) || n === 0) return '—';
+  const lots = Math.round(n / 100);
+  if (lots >= 1000000) return (lots / 1000000).toFixed(1) + 'jt lot';
+  if (lots >= 1000) return (lots / 1000).toFixed(1) + 'K lot';
+  return lots.toLocaleString('id-ID') + ' lot';
+}
+function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+
+function pctDiff(val, base) {
+  if (!base || !isFinite(val) || !isFinite(base) || base === 0) return null;
+  return (val - base) / base * 100;
+}
+
+function pctBadge(val, base) {
+  const p = pctDiff(val, base);
+  if (p === null) return '—';
+  const cls = p >= 0 ? 'badge-up' : 'badge-dn';
+  return `<span class="badge ${cls}">${p >= 0 ? '+' : ''}${p.toFixed(1)}%</span>`;
+}
+
+function normalizeSymbol(raw) {
+  const s = (raw || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!s) return '';
+  if (s.includes('.')) return s;
+  return `${s}.JK`;
+}
+
+function setBusy(id, busy, label) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.toggle('loading', busy);
+  el.textContent = busy ? '...' : label;
+}
+
+/* ── CLOCK & MARKET STATUS ── */
+function updateClock() {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Jakarta', hour12: false,
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  }).formatToParts(now);
+  const getPart = t => parts.find(p => p.type === t)?.value || '00';
+  const h = parseInt(getPart('hour')), m = parseInt(getPart('minute'));
+  const s = getPart('second');
+  document.getElementById('clock').textContent =
+    `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${s} WIB`;
+
+  const isOpen = (h > 9 || (h === 9 && m >= 0)) && (h < 15 || (h === 15 && m <= 30));
+  document.getElementById('statusDot').style.background = isOpen ? 'var(--green)' : 'var(--red)';
+  document.getElementById('statusText').textContent = isOpen ? 'IDX Buka' : 'IDX Tutup';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ── API ── */
+async function apiGet(path) {
+  const res = await fetch(path, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return await res.json();
+}
+
+async function searchSymbol(query) {
+  const q = (query || '').trim();
+  if (!q) throw new Error('Query kosong');
+  const data = await apiGet(`/api/stock/search?query=${encodeURIComponent(q)}`);
+  if (!Array.isArray(data) || data.length === 0) throw new Error('Tidak ada hasil pencarian');
+  return data[0].symbol || normalizeSymbol(q);
+}
+
+function quoteToVM(q) {
+  return {
+    symbol: q.symbol || currentSymbol,
+    price: Number(q.regularMarketPrice ?? 0),
+    prev: Number(q.previousClose ?? q.regularMarketPrice ?? 0),
+    open: Number(q.regularMarketOpen ?? q.regularMarketPrice ?? 0),
+    high: Number(q.dayHigh ?? q.regularMarketPrice ?? 0),
+    low: Number(q.dayLow ?? q.regularMarketPrice ?? 0),
+    vol: Number(q.regularMarketVolume ?? 0),
+    lo52: Number(q.fiftyTwoWeekLow ?? 0),
+    hi52: Number(q.fiftyTwoWeekHigh ?? 0),
+    eps: Number(q.epsTrailingTwelveMonths ?? 0),
+    bvps: Number(q.bookValue ?? 0),
+    roe: Number(q.returnOnEquity ?? 0),
+    divYield: Number(q.dividendYield ?? 0),
+    sharesOutstanding: Number(q.sharesOutstanding ?? 0),
+    shortName: q.shortName || q.longName || q.symbol || ''
+  };
+}
+
+/* ── EXPORT PDF ── */
+function exportPDF() {
+  if (!document.getElementById('results').classList.contains('show')) {
+    alert('Hitung valuasi terlebih dahulu sebelum export.');
+    return;
+  }
+
+  /* Update PDF header dengan data terkini */
+  const sym = currentQuote?.symbol || document.getElementById('tickerInput').value || '—';
+  const name = currentQuote?.shortName || sym;
+  const price = currentQuote?.price || 0;
+  const now = new Date().toLocaleDateString('id-ID', {
+    day: '2-digit', month: 'long', year: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  });
+
+  document.getElementById('pdf-title').textContent =
+    `Laporan Valuasi — ${name} (${sym})`;
+  document.getElementById('pdf-subtitle').textContent =
+    `Harga pasar: Rp ${fmt(price)} · Analisis multi-metode PER / PBV / DCF / Graham`;
+  document.getElementById('pdf-date-val').textContent = now;
+
+  /* Trigger print dialog */
+  window.print();
+}
+
+/* ── EXPORT PNG (via html2canvas) ── */
+async function exportPNG() {
+  if (!document.getElementById('results').classList.contains('show')) {
+    alert('Hitung valuasi terlebih dahulu sebelum export.');
+    return;
+  }
+
+  /* Load html2canvas jika belum ada */
+  if (!window.html2canvas) {
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+    document.head.appendChild(script);
+    await new Promise(resolve => { script.onload = resolve; });
+  }
+
+  const btn = document.querySelector('.btn-export'); /* disable sementara */
+  btn.textContent = 'Memproses...';
+  btn.style.opacity = '0.5';
+  btn.style.pointerEvents = 'none';
+
+  try {
+    const target = document.getElementById('results');
+    const canvas = await html2canvas(target, {
+      backgroundColor: '#0c0e14',
+      scale: 2,               /* 2x untuk resolusi tinggi */
+      useCORS: true,
+      logging: false,
+      ignoreElements: el => el.id === 'export-bar'  /* jangan capture tombolnya */
+    });
+
+    /* Download */
+    const link = document.createElement('a');
+    const sym = (currentQuote?.symbol || 'valuasi').replace('.JK', '');
+    const date = new Date().toISOString().slice(0, 10);
+    link.download = `valuasi-${sym}-${date}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch (err) {
+    alert('Gagal export PNG: ' + err.message);
+  } finally {
+    btn.textContent = 'Simpan PNG';
+    btn.style.opacity = '';
+    btn.style.pointerEvents = '';
+  }
+}
+
+async function fetchQuoteBySymbol(symbol) {
+  currentSymbol = symbol;
+  const q = await apiGet(`/api/stock/quote?symbol=${encodeURIComponent(symbol)}`);
+  currentQuote = quoteToVM(q);
+  document.getElementById('tickerInput').value = symbol.replace(/\.JK$/, '');
+  document.getElementById('sparkTicker').textContent = symbol;
+  renderQuote(currentQuote);
+  await fetchHistory(symbol);
+  calculate();
+}
+
+async function searchAndFetch() {
+  const input = document.getElementById('tickerInput').value.trim();
+  if (!input) return;
+  setBusy('searchBtn', true, 'SEARCH');
+  try {
+    const symbol = await searchSymbol(input);
+    document.getElementById('tickerInput').value = symbol.replace(/\.JK$/, '');
+    await fetchQuoteBySymbol(symbol);
+  } catch (err) {
+    console.error(err);
+    alert('Search gagal: ' + err.message);
+  } finally {
+    setBusy('searchBtn', false, 'SEARCH');
+  }
+}
+
+async function fetchQuote() {
+  const raw = document.getElementById('tickerInput').value.trim();
+  const symbol = normalizeSymbol(raw);
+  if (!symbol) return;
+  setBusy('fetchBtn', true, '↻ REFRESH');
+  try {
+    await fetchQuoteBySymbol(symbol);
+  } catch (err) {
+    console.error(err);
+    alert('Gagal ambil data: ' + err.message);
+  } finally {
+    setBusy('fetchBtn', false, '↻ REFRESH');
+  }
+}
+
+function renderQuote(stock) {
+  const chg = stock.price - stock.prev;
+  const pct = stock.prev ? (chg / stock.prev * 100) : 0;
+  const isUp = chg >= 0;
+  const cls = isUp ? 'c-green' : 'c-red';
+
+  document.getElementById('livePriceDisplay').textContent = 'Rp ' + fmt(stock.price);
+  document.getElementById('livePriceDisplay').className = 'pp-val flash ' + cls;
+  document.getElementById('livePriceChange').innerHTML =
+    `<span class="${cls}">${isUp ? '▲' : '▼'} ${fmt(Math.abs(chg))} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)</span>`;
+
+  document.getElementById('liveVolDisplay').textContent = fmtVol(stock.vol);
+  document.getElementById('livePrevClose').textContent = 'Prev: Rp ' + fmt(stock.prev);
+
+  document.getElementById('s-open').textContent = 'Rp ' + fmt(stock.open);
+  document.getElementById('s-high').textContent = 'Rp ' + fmt(stock.high);
+  document.getElementById('s-low').textContent = 'Rp ' + fmt(stock.low);
+
+  const lo52 = stock.lo52, hi52 = stock.hi52;
+  document.getElementById('s-52wk').innerHTML =
+    lo52 > 0 ? `Rp${fmt(lo52)}<br>Rp${fmt(hi52)}` : '—';
+
+  const mcap = stock.price > 0 && stock.sharesOutstanding > 0
+    ? stock.price * stock.sharesOutstanding : 0;
+  document.getElementById('s-mcap').textContent = mcap > 0 ? 'Rp ' + fmtBig(mcap) : '—';
+
+  /* Auto-fill inputs */
+  if (stock.eps !== 0) {
+    const epsVal = r2(stock.eps);
+    setAutoFill('i-eps', epsVal);
+    setAutoFill('i-eps-dcf', epsVal);
+  }
+  if (stock.bvps > 0) setAutoFill('i-bvps', r2(stock.bvps));
+  if (stock.roe !== 0) setAutoFill('i-roe', r2(Math.abs(stock.roe) < 1 ? stock.roe * 100 : stock.roe));
+  if (stock.divYield > 0) {
+    const dyPct = stock.divYield < 1 ? r2(stock.divYield * 100) : r2(stock.divYield);
+    setAutoFill('i-div', dyPct);
+  }
+
+  /* Sector detection & profile apply */
+  const profile = getSectorProfile(stock.symbol, stock);
+  applyProfileDefaults(profile, stock);
+  showSectorBadge(profile.label);
+
+  generateSparkFromQuote(stock);
+  drawSparkChart();
+}
+
+function setAutoFill(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.value = val;
+  el.classList.add('auto-fill');
+}
+
+function applyProfileDefaults(profile, stock) {
+  document.getElementById('i-per').value = profile.perDefault;
+  document.getElementById('i-per-ind').value = r2((profile.perLow + profile.perHigh) / 2);
+  document.getElementById('i-pbv').value = profile.pbvDefault;
+  document.getElementById('i-pt').value = r2(profile.terminalGrowthMax * 100);
+
+  document.getElementById('per-bench').textContent =
+    `IDX ${profile.label}: wajar ${profile.perLow}–${profile.perHigh}x PER`;
+  document.getElementById('pbv-bench').textContent =
+    `IDX ${profile.label}: wajar ${profile.pbvLow.toFixed(1)}–${profile.pbvHigh.toFixed(1)}x PBV`;
+  document.getElementById('sectorNote').textContent = profile.note;
+
+  updateWeightDisplay(profile.weights);
+}
+
+function updateWeightDisplay(w) {
+  const fmt = v => v > 0 ? Math.round(v * 100) + '%' : 'N/A';
+  document.getElementById('w-per').textContent = fmt(w.per);
+  document.getElementById('w-per').className = 'sec-weight ' + (w.per > 0 ? 'active' : '');
+  document.getElementById('w-pbv').textContent = fmt(w.pbv);
+  document.getElementById('w-pbv').className = 'sec-weight ' + (w.pbv > 0 ? 'active' : '');
+  document.getElementById('w-dcf').textContent = fmt(w.dcf);
+  document.getElementById('w-dcf').className = 'sec-weight ' + (w.dcf > 0 ? 'active' : '');
+}
+
+function showSectorBadge(label) {
+  const el = document.getElementById('sectorBadge');
+  el.textContent = label;
+  el.style.display = 'inline-block';
+}
+
+function onSectorChange() {
+  if (!currentQuote) return;
+  const profile = getSectorProfile(currentSymbol, currentQuote);
+  applyProfileDefaults(profile, currentQuote);
+}
+
+function onRiskProfileChange() {
+  const sel = document.getElementById('riskProfile').value;
+  if (sel !== 'CUSTOM') {
+    document.getElementById('i-r').value = sel;
+    document.getElementById('i-r').classList.remove('auto-fill');
+  }
+}
+
+async function fetchHistory(symbol) {
+  try {
+    const data = await apiGet(`/api/stock/history?symbol=${encodeURIComponent(symbol)}&interval=1d&limit=60`);
+    if (!Array.isArray(data) || data.length === 0) throw new Error('empty');
+    sparkHistoryData = data
+      .map(d => Number(d.close ?? d.adjClose ?? 0))
+      .filter(v => v > 0);
+    if (sparkHistoryData.length >= 2) {
+      sparkPrices = sparkHistoryData.slice(-60);
+      drawSparkChart();
+    }
+  } catch {
+    sparkHistoryData = [];
+  }
+}
+
+function generateSparkFromQuote(stock) {
+  if (sparkHistoryData.length >= 2) return;
+  sparkPrices = [];
+  let p = stock.open || stock.price || 0;
+  const range = Math.max(1, (stock.high || p) - (stock.low || p));
+  for (let i = 0; i < 48; i++) {
+    p = Math.max((stock.low || p) * 0.98, Math.min((stock.high || p) * 1.02, p + (Math.random() - 0.48) * range * 0.07));
+    sparkPrices.push(Math.max(1, Math.round(p)));
+  }
+  sparkPrices[sparkPrices.length - 1] = Math.max(1, Math.round(stock.price || p));
+}
+
+function drawSparkChart() {
+  const canvas = document.getElementById('sparkCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth;
+  const H = 80;
+  canvas.width = W;
+  canvas.height = H;
+  ctx.clearRect(0, 0, W, H);
+  if (sparkPrices.length < 2) return;
+
+  const pad = { l: 8, r: 50, t: 8, b: 8 };
+  const allV = fairAvg > 0 ? [...sparkPrices, fairAvg] : sparkPrices;
+  const min = Math.min(...allV) * 0.998;
+  const max = Math.max(...allV) * 1.002;
+
+  const xp = i => pad.l + (i / (sparkPrices.length - 1)) * (W - pad.l - pad.r);
+  const yp = v => pad.t + (1 - (v - min) / (max - min)) * (H - pad.t - pad.b);
+
+  const last = sparkPrices[sparkPrices.length - 1];
+  const first = sparkPrices[0];
+  const isUp = last >= first;
+
+  /* Area fill */
+  ctx.beginPath();
+  ctx.moveTo(xp(0), yp(sparkPrices[0]));
+  for (let i = 1; i < sparkPrices.length; i++) ctx.lineTo(xp(i), yp(sparkPrices[i]));
+  ctx.lineTo(xp(sparkPrices.length - 1), H);
+  ctx.lineTo(xp(0), H);
+  ctx.closePath();
+  ctx.fillStyle = isUp ? 'rgba(61,214,140,0.08)' : 'rgba(240,96,96,0.08)';
+  ctx.fill();
+
+  /* Price line */
+  ctx.beginPath();
+  ctx.moveTo(xp(0), yp(sparkPrices[0]));
+  for (let i = 1; i < sparkPrices.length; i++) ctx.lineTo(xp(i), yp(sparkPrices[i]));
+  ctx.strokeStyle = isUp ? '#3dd68c' : '#f06060';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  /* Fair value line */
+  if (fairAvg > 0) {
+    const fy = yp(fairAvg);
+    ctx.beginPath();
+    ctx.setLineDash([5, 5]);
+    ctx.moveTo(pad.l, fy);
+    ctx.lineTo(W - pad.r + 8, fy);
+    ctx.strokeStyle = '#63a0ff';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#63a0ff';
+    ctx.font = '9px IBM Plex Mono, monospace';
+    ctx.fillText('FAIR', W - pad.r + 10, fy + 3);
+  }
+
+  /* Last dot */
+  const lx = xp(sparkPrices.length - 1);
+  const ly = yp(last);
+  ctx.beginPath();
+  ctx.arc(lx, ly, 3, 0, Math.PI * 2);
+  ctx.fillStyle = isUp ? '#3dd68c' : '#f06060';
+  ctx.fill();
+}
+
+/* ======================================================
+   CORE CALCULATION
+   ====================================================== */
+function calculate() {
+  const marketPrice = currentQuote?.price || 0;
+  const profile = getSectorProfile(currentSymbol, currentQuote);
+
+  /* Inputs */
+  const eps     = parseFloat(document.getElementById('i-eps').value) || 0;
+  const perH    = parseFloat(document.getElementById('i-per').value) || profile.perDefault;
+  const perInd  = parseFloat(document.getElementById('i-per-ind').value) || 0;
+  const bvps    = parseFloat(document.getElementById('i-bvps').value) || 0;
+  const pbvT    = parseFloat(document.getElementById('i-pbv').value) || profile.pbvDefault;
+  const roe     = parseFloat(document.getElementById('i-roe').value) || 0;
+  const divY    = parseFloat(document.getElementById('i-div').value) || 0;
+  const epsDcf  = parseFloat(document.getElementById('i-eps-dcf').value) || 0;
+  const g1Input = parseFloat(document.getElementById('i-g1').value) || 10;
+  const g2Input = parseFloat(document.getElementById('i-g2').value) || 7;
+  const rInput  = parseFloat(document.getElementById('i-r').value) || 10;
+  const ptInput = parseFloat(document.getElementById('i-pt').value) || 5;
+  const mosTarget = parseInt(document.getElementById('mosTarget').value) || 30;
+
+  const g1 = g1Input / 100;
+  const g2 = g2Input / 100;
+  const r  = rInput / 100;
+
+  /* Terminal growth: max min(nominal GDP IDX ~5%, r-1%) */
+  const termGmax = profile.terminalGrowthMax;
+  const termG = Math.max(0, Math.min(ptInput / 100, Math.min(termGmax, r - 0.01)));
+
+  /* ── 1. PER METHOD ── */
+  /* Use average of historical PER and industry PER as fair PER */
+  let fairPER = perH;
+  if (perInd > 0) fairPER = (perH * 0.6 + perInd * 0.4); /* weight more on historical */
+  const wPER = (eps > 0 && fairPER > 0) ? eps * fairPER : 0;
+
+  /* ── 2. PBV METHOD ── */
+  /*
+   * PBV wajar ideally justified by ROE:
+   * PBV_justified = ROE / r (when ROE > r, fair PBV > 1)
+   * Blend: user target PBV + ROE-justified PBV
+   */
+  let fairPBV = pbvT;
+  if (roe > 0 && r > 0) {
+    const roeFrac = roe / 100;
+    const pbvROE = roeFrac / r; /* Justified PBV by ROE */
+    /* Blend 60% user input, 40% ROE-justified for robustness */
+    fairPBV = pbvT * 0.6 + pbvROE * 0.4;
+    fairPBV = Math.max(0.3, Math.min(fairPBV, profile.pbvHigh * 1.2));
+  }
+  const wPBV = (bvps > 0) ? bvps * fairPBV : 0;
+
+  /* ── 3. DCF METHOD — 3-Stage ── */
+  /*
+   * Stage 1: yr 1-5  → g1 (aggressive growth)
+   * Stage 2: yr 6-10 → g2 (transition)
+   * Stage 3: Terminal → termG (perpetuity)
+   *
+   * Uses EPS as a proxy for FCF/share (investor should use actual FCF)
+   * Cap growth to be sensible: g1 and g2 must be finite
+   */
+  let sumPV = 0;
+  let curEPS = epsDcf > 0 ? epsDcf : 0;
+  const n1 = 5, n2 = 10;
+
+  if (curEPS > 0 && r > termG) {
+    for (let i = 1; i <= n2; i++) {
+      const growthRate = i <= n1 ? g1 : g2;
+      curEPS *= (1 + growthRate);
+      const pv = curEPS / Math.pow(1 + r, i);
+      sumPV += pv;
+    }
+  }
+
+  const termVal  = (curEPS > 0 && r > termG) ? (curEPS * (1 + termG)) / (r - termG) : 0;
+  const termPV   = termVal > 0 ? termVal / Math.pow(1 + r, n2) : 0;
+  const wDCF     = sumPV + termPV;
+
+  /* ── 4. GRAHAM NUMBER ── */
+  /* √(22.5 × EPS × BVPS) — Graham classic. Valid only if both positive */
+  const wGN = (eps > 0 && bvps > 0) ? Math.sqrt(22.5 * eps * bvps) : 0;
+
+  /* ── 5. DDM (Dividend Discount Model) — for high-dividend / banks ── */
+  /* P = D / (r - g_stable). Only used if divYield provided & sector has dividends */
+  let wDDM = 0;
+  if (divY > 0 && marketPrice > 0) {
+    const annualDiv = marketPrice * (divY / 100);
+    const divGrowth = Math.min(termG, g2 * 0.5); /* conservative div growth */
+    if (r > divGrowth) {
+      wDDM = annualDiv / (r - divGrowth);
+    }
+  }
+
+  /* ── WEIGHTED AVERAGE by Sector Profile ── */
+  const pw = profile.weights;
+  const methods = [];
+  if (wPER > 0 && pw.per > 0) methods.push({ val: wPER, w: pw.per, label: 'PER' });
+  if (wPBV > 0 && pw.pbv > 0) methods.push({ val: wPBV, w: pw.pbv, label: 'PBV' });
+  if (wDCF > 0 && pw.dcf > 0) methods.push({ val: wDCF, w: pw.dcf, label: 'DCF' });
+  if (wGN  > 0 && pw.gn  > 0) methods.push({ val: wGN,  w: pw.gn,  label: 'GN'  });
+
+  /* If DDM available and sector is bank, replace DCF contribution with DDM */
+  if (wDDM > 0 && profile === SECTOR_PROFILES.BANK && wDCF <= 0) {
+    const ddmW = pw.dcf;
+    if (ddmW > 0) methods.push({ val: wDDM, w: ddmW, label: 'DDM' });
+  }
+
+  const totalW = methods.reduce((s, m) => s + m.w, 0);
+  const avg = totalW > 0
+    ? methods.reduce((s, m) => s + m.val * (m.w / totalW), 0)
+    : 0;
+
+  fairAvg = avg;
+
+  /* ── ZONE PRICES ── */
+  const mosFrac = mosTarget / 100;
+  const zoneSB     = avg * (1 - mosFrac - 0.10);  /* Strong Buy: MoS + 10% extra */
+  const zoneBuy    = avg * (1 - mosFrac);           /* Buy */
+  const zoneAccum  = avg * (1 - mosFrac * 0.5);    /* Accumulate: half MoS */
+  const zoneFair   = avg;
+  const zoneTP1    = avg * 1.10;
+  const zoneTP2    = avg * 1.25;
+  const zoneTP3    = avg * 1.45;
+
+  /* ── MARGIN OF SAFETY ── */
+  const mos = (marketPrice > 0 && avg > 0) ? (avg - marketPrice) / marketPrice * 100 : 0;
+
+  /* ── SCORING (0-100) ── */
+  const score = computeScore({
+    marketPrice, avg, mos, mosTarget,
+    eps, bvps, perH, profile,
+    wPER, wPBV, wDCF, wGN, roe, r, g1, g2
+  });
+
+  /* ── ACTUAL RATIOS ── */
+  const perActual = (eps > 0 && marketPrice > 0) ? marketPrice / eps : 0;
+  const pbvActual = (bvps > 0 && marketPrice > 0) ? marketPrice / bvps : 0;
+
+  /* ======== RENDER ======== */
+  renderResults({
+    marketPrice, wPER, wPBV, wDCF, wGN, wDDM, avg,
+    mos, mosTarget, profile, methods, totalW,
+    zoneSB, zoneBuy, zoneAccum, zoneFair, zoneTP1, zoneTP2, zoneTP3,
+    eps, bvps, roe, divY, perH, perInd, pbvT, fairPBV, fairPER,
+    epsDcf, g1Input, g2Input, rInput, termG, ptInput,
+    sumPV, termPV, wGN,
+    perActual, pbvActual, r,
+    score,
+  });
+/* Tampilkan export bar setelah hasil muncul */
+document.getElementById('export-bar').style.display = 'flex';
+  /* Update Graham Number display */
+  const gnEl = document.getElementById('graham-number');
+  gnEl.textContent = wGN > 0 ? 'Rp ' + fmt(wGN) : 'N/A (EPS atau BVPS negatif)';
+
+  drawSparkChart();
+
+  const res = document.getElementById('results');
+  res.classList.add('show');
+  setTimeout(() => res.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+function computeScore(p) {
+  let score = 50; /* neutral baseline */
+  const { marketPrice, avg, mos, mosTarget, eps, bvps, perH, profile, wPER, wPBV, wDCF, wGN, roe, r, g1, g2 } = p;
+
+  if (avg <= 0 || marketPrice <= 0) return 0;
+
+  /* MoS scoring: 30 points max */
+  const mosPts = Math.min(30, Math.max(-30, mos * 0.8));
+  score += mosPts;
+
+  /* Data completeness: up to 10 pts */
+  let dataPts = 0;
+  if (eps > 0) dataPts += 3;
+  if (bvps > 0) dataPts += 3;
+  if (wDCF > 0) dataPts += 2;
+  if (wGN > 0) dataPts += 2;
+  score += dataPts;
+
+  /* ROE vs CoE: if ROE > r, company creates value (+5/-5) */
+  if (roe > 0) {
+    const roeFrac = roe / 100;
+    score += roeFrac > r ? 5 : roeFrac > r * 0.8 ? 2 : -3;
+  }
+
+  /* Growth sanity: g1 < 2×r is reasonable */
+  if (g1 < r * 2) score += 3;
+  else score -= 5;
+
+  /* Method convergence: if multiple methods agree, higher score */
+  const vals = [wPER, wPBV, wDCF, wGN].filter(v => v > 0);
+  if (vals.length >= 2) {
+    const mean = vals.reduce((a, b) => a + b) / vals.length;
+    const maxDev = Math.max(...vals.map(v => Math.abs(v - mean) / mean));
+    if (maxDev < 0.2) score += 7; /* methods converge */
+    else if (maxDev < 0.4) score += 3;
+    else score -= 3;
+  }
+
+  return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+function tip(text, source = '', below = false) {
+  return `
+    <span class="tooltip-wrap" tabindex="0">
+      <i class="tooltip-icon">?</i>
+      <span class="tooltip-box${below ? ' below' : ''}">
+        ${text}
+        ${source ? `<div class="tt-source">📌 Sumber: <span>${source}</span></div>` : ''}
+      </span>
+    </span>`;
+}
+
+function renderResults(d) {
+  const {
+    marketPrice, wPER, wPBV, wDCF, wGN, wDDM, avg,
+    mos, mosTarget, profile, methods, totalW,
+    zoneSB, zoneBuy, zoneAccum, zoneFair, zoneTP1, zoneTP2, zoneTP3,
+    eps, bvps, roe, divY, perH, perInd, pbvT, fairPBV, fairPER,
+    epsDcf, g1Input, g2Input, rInput, termG, ptInput,
+    sumPV, termPV, wGN: gn,
+    perActual, pbvActual, r,
+    score
+  } = d;
+
+  /* ─ Method Cards ─ */
+  document.getElementById('r-per').textContent = wPER > 0 ? 'Rp ' + fmt(wPER) : '—';
+  document.getElementById('r-per-sub').innerHTML = wPER > 0
+    ? pctBadge(wPER, marketPrice) + ' vs pasar' : 'EPS belum valid';
+
+  document.getElementById('r-pbv').textContent = wPBV > 0 ? 'Rp ' + fmt(wPBV) : '—';
+  document.getElementById('r-pbv-sub').innerHTML = wPBV > 0
+    ? pctBadge(wPBV, marketPrice) + ' vs pasar' : 'BVPS belum valid';
+
+  document.getElementById('r-dcf').textContent = wDCF > 0 ? 'Rp ' + fmt(wDCF) : '—';
+  document.getElementById('r-dcf-sub').innerHTML = wDCF > 0
+    ? pctBadge(wDCF, marketPrice) + ' vs pasar' : 'EPS DCF belum valid / r ≤ termG';
+
+  document.getElementById('r-gn').textContent = gn > 0 ? 'Rp ' + fmt(gn) : 'N/A';
+  document.getElementById('r-gn-sub').innerHTML = gn > 0
+    ? pctBadge(gn, marketPrice) + ' vs pasar' : 'Butuh EPS + BVPS positif';
+
+  /* ─ Average + MoS ─ */
+  document.getElementById('r-avg').textContent = avg > 0 ? 'Rp ' + fmt(avg) : '—';
+
+  const weightStr = methods.map(m => `${m.label}:${Math.round(m.w / totalW * 100)}%`).join(' · ');
+  document.getElementById('r-avg-weights').textContent = weightStr || '—';
+
+  document.getElementById('r-market').textContent = 'Rp ' + fmt(marketPrice);
+  document.getElementById('r-market-sub').textContent = currentQuote?.symbol || '—';
+
+  document.getElementById('r-mos').textContent =
+    avg > 0 ? (mos >= 0 ? '+' : '') + mos.toFixed(1) + '%' : '—';
+  document.getElementById('r-mos').className = 'rc-val ' + (mos >= 0 ? 'c-green' : 'c-red');
+  document.getElementById('r-mos-sub').textContent =
+    avg > 0 ? (mos >= 0 ? `↑ ${mos.toFixed(1)}% upside tersedia` : `↓ ${Math.abs(mos).toFixed(1)}% di atas wajar`) : '—';
+
+  /* ─ Verdict ─ */
+  let vIcon, vTitle, vDesc, vColor, vBadges = [];
+
+  if (avg <= 0) {
+    vIcon = '⚠️';
+    vTitle = 'Data tidak cukup untuk valuasi';
+    vDesc = 'Isi minimal EPS dan BVPS agar perhitungan bisa dilakukan.';
+    vColor = 'var(--amber)';
+  } else if (marketPrice <= 0) {
+    vIcon = '⚠️';
+    vTitle = 'Harga pasar tidak tersedia';
+    vDesc = 'Refresh data atau masukkan harga pasar manual.';
+    vColor = 'var(--amber)';
+  } else if (mos >= mosTarget) {
+    vIcon = '🟢';
+    vTitle = `Deeply Undervalued — MoS ${mos.toFixed(1)}%`;
+    vDesc = `Harga Rp${fmt(marketPrice)} memberikan margin of safety ${mos.toFixed(1)}% ≥ target ${mosTarget}%. Zona akumulasi kuat.`;
+    vColor = 'var(--green)';
+    vBadges = ['badge-up:UNDERVALUED', 'badge-up:BUY SIGNAL'];
+  } else if (mos >= mosTarget * 0.5) {
+    vIcon = '🟡';
+    vTitle = `Undervalued — MoS ${mos.toFixed(1)}%`;
+    vDesc = `Masih di bawah wajar tapi MoS (${mos.toFixed(1)}%) lebih kecil dari target ${mosTarget}%. Bisa akumulasi bertahap.`;
+    vColor = 'var(--green)';
+    vBadges = ['badge-up:UNDERVALUED', 'badge-neu:ACCUMULATE'];
+  } else if (mos >= -10) {
+    vIcon = '⚖️';
+    vTitle = `Fairly Valued — Selisih ${Math.abs(mos).toFixed(1)}%`;
+    vDesc = `Harga pasar mendekati nilai wajar. MoS tidak cukup untuk entry baru secara value investing.`;
+    vColor = 'var(--amber)';
+    vBadges = ['badge-neu:FAIR VALUE', 'badge-neu:HOLD'];
+  } else if (mos >= -25) {
+    vIcon = '🔴';
+    vTitle = `Overvalued — ${Math.abs(mos).toFixed(1)}% di atas wajar`;
+    vDesc = `Harga sudah melampaui nilai intrinsik. Pertimbangkan profit taking sebagian.`;
+    vColor = 'var(--red)';
+    vBadges = ['badge-dn:OVERVALUED', 'badge-dn:PROFIT TAKING'];
+  } else {
+    vIcon = '🔴';
+    vTitle = `Significantly Overvalued — ${Math.abs(mos).toFixed(1)}% premium`;
+    vDesc = `Harga jauh melampaui nilai wajar dari semua metode. Risiko downside tinggi.`;
+    vColor = 'var(--red)';
+    vBadges = ['badge-dn:OVERVALUED', 'badge-dn:AVOID / SELL'];
+  }
+
+  document.getElementById('r-verdict-icon').textContent = vIcon;
+  document.getElementById('r-verdict-title').style.color = vColor;
+  document.getElementById('r-verdict-title').textContent = vTitle;
+  document.getElementById('r-verdict-desc').textContent = vDesc;
+  document.getElementById('r-verdict-bar').style.borderColor = vColor + '44';
+  document.getElementById('r-verdict-badges').innerHTML = vBadges
+    .map(b => { const [cls, txt] = b.split(':'); return `<span class="badge ${cls}">${txt}</span>`; })
+    .join('');
+
+  /* ─ Score ─ */
+  document.getElementById('score-num').textContent = score;
+  document.getElementById('score-num').style.color = score >= 65 ? 'var(--green)' : score >= 45 ? 'var(--amber)' : 'var(--red)';
+  document.getElementById('score-bar').style.width = score + '%';
+  document.getElementById('score-bar').style.background = score >= 65 ? 'var(--green)' : score >= 45 ? 'var(--amber)' : 'var(--red)';
+  const scoreLabels = score >= 80 ? 'Sangat Menarik' : score >= 65 ? 'Menarik — Value Zone' : score >= 50 ? 'Netral — Hati-hati' : score >= 35 ? 'Kurang Menarik' : 'Tidak Menarik — Hindari';
+  document.getElementById('score-label').textContent = scoreLabels;
+
+  const criteria = [];
+  criteria.push({ dot: mos >= mosTarget ? 'var(--green)' : mos >= 0 ? 'var(--amber)' : 'var(--red)', lbl: `MoS vs Target (${mosTarget}%)`, val: mos.toFixed(1) + '%' });
+  if (wPER > 0 && marketPrice > 0) criteria.push({ dot: perActual <= perH ? 'var(--green)' : 'var(--red)', lbl: `PER Aktual vs Hist.`, val: perActual.toFixed(1) + 'x vs ' + perH + 'x' });
+  if (wPBV > 0 && marketPrice > 0) criteria.push({ dot: pbvActual <= pbvT ? 'var(--green)' : 'var(--amber)', lbl: `PBV Aktual vs Target`, val: pbvActual.toFixed(2) + 'x vs ' + pbvT + 'x' });
+  if (roe > 0) criteria.push({ dot: roe / 100 >= r ? 'var(--green)' : 'var(--red)', lbl: 'ROE vs Discount Rate', val: roe.toFixed(1) + '% vs ' + (r * 100).toFixed(1) + '%' });
+  if (methods.length >= 2) {
+    const vals = methods.map(m => m.val);
+    const mean = vals.reduce((a,b)=>a+b)/vals.length;
+    const spread = Math.max(...vals.map(v=>Math.abs(v-mean)/mean)) * 100;
+    criteria.push({ dot: spread < 20 ? 'var(--green)' : spread < 40 ? 'var(--amber)' : 'var(--red)', lbl: 'Konvergensi Metode', val: spread.toFixed(0) + '% spread' });
+  }
+  criteria.push({ dot: wDCF > 0 ? 'var(--green)' : 'var(--text3)', lbl: 'DCF Valid', val: wDCF > 0 ? '✓' : 'N/A' });
+
+  document.getElementById('criteria-grid').innerHTML = criteria.map(c => `
+    <div class="crit-item">
+      <div class="crit-dot" style="background:${c.dot}"></div>
+      <span class="crit-lbl">${c.lbl}</span>
+      <span class="crit-val">${c.val}</span>
+    </div>`).join('');
+
+  /* ─ Visual Bars ─ */
+  const allVals = [marketPrice, wPER, wPBV, wDCF, gn, avg].filter(v => isFinite(v) && v > 0);
+  const maxVal = allVals.length > 0 ? Math.max(...allVals) * 1.1 : 1;
+  const mktPct = marketPrice > 0 ? (marketPrice / maxVal * 100) : 0;
+
+  const bars = [
+    { key: 'Harga Pasar', val: marketPrice, color: 'var(--amber)' },
+    { key: 'PER', val: wPER, color: 'var(--accent)' },
+    { key: 'PBV', val: wPBV, color: 'var(--green)' },
+    { key: 'DCF', val: wDCF, color: '#f5a623' },
+    { key: 'Graham №', val: gn, color: 'var(--purple)' },
+    { key: 'Rata-rata', val: avg, color: 'var(--red)' },
+  ].filter(b => b.val > 0);
+
+  document.getElementById('visual-bars').innerHTML = bars.map(b => `
+    <div class="vbar-row">
+      <span class="vbar-key">${b.key}</span>
+      <div class="vbar-track">
+        <div class="vbar-fill" style="width:${(b.val/maxVal*100).toFixed(1)}%;background:${b.color}"></div>
+        <div class="vbar-marker" style="left:${mktPct.toFixed(1)}%"></div>
+      </div>
+      <span class="vbar-num" style="color:${b.color}">Rp ${fmt(b.val)}</span>
+    </div>`).join('');
+
+  /* ─ Price Zones ─ */
+  const zones = [
+    { lbl: '🟢 Strong Buy', val: zoneSB, bg: 'rgba(61,214,140,0.08)', col: 'var(--green)', active: marketPrice <= zoneSB },
+    { lbl: '🟢 Buy', val: zoneBuy, bg: 'rgba(61,214,140,0.06)', col: 'var(--green)', active: marketPrice > zoneSB && marketPrice <= zoneBuy },
+    { lbl: '🔵 Accumulate', val: zoneAccum, bg: 'rgba(99,160,255,0.06)', col: 'var(--accent)', active: marketPrice > zoneBuy && marketPrice <= zoneAccum },
+    { lbl: '⚖️ Fair Value', val: zoneFair, bg: 'rgba(99,160,255,0.08)', col: 'var(--accent)', active: marketPrice > zoneAccum && marketPrice <= zoneFair },
+    { lbl: '🟡 TP 1', val: zoneTP1, bg: 'rgba(245,166,35,0.06)', col: 'var(--amber)', active: marketPrice > zoneFair && marketPrice <= zoneTP1 },
+    { lbl: '🔴 TP 2', val: zoneTP2, bg: 'rgba(240,96,96,0.06)', col: 'var(--red)', active: marketPrice > zoneTP1 && marketPrice <= zoneTP2 },
+    { lbl: '🔴 TP 3', val: zoneTP3, bg: 'rgba(240,96,96,0.08)', col: 'var(--red)', active: marketPrice > zoneTP2 },
+  ];
+
+  document.getElementById('price-zones').innerHTML = zones.map(z => `
+    <div class="zone-item" style="background:${z.active ? z.bg : 'transparent'}; border:1px solid ${z.active ? z.col + '44' : 'var(--border)'}">
+      <span style="color:${z.col}; font-weight:${z.active ? '600' : '400'}">${z.lbl} ${z.active ? '← posisi saat ini' : ''}</span>
+      <span style="font-family:var(--mono); font-size:12px; font-weight:600; color:${z.col}">Rp ${fmt(z.val)}</span>
+    </div>`).join('');
+
+  /* ─ Assumptions Box ─ */
+  const assums = [
+    ['Sektor', profile.label],
+    ['Discount Rate', rInput + '%/thn'],
+    ['Growth Thn 1–5', g1Input + '%/thn'],
+    ['Growth Thn 6–10', g2Input + '%/thn'],
+    ['Terminal Growth', (termG * 100).toFixed(1) + '%/thn (capped)'],
+    ['Target MoS', mosTarget + '%'],
+    ['PBV Justified ROE', roe > 0 ? (roe/100/r).toFixed(2) + 'x' : 'N/A'],
+    ['PER Blended', fairPER.toFixed(1) + 'x'],
+    ['PBV Blended', fairPBV.toFixed(2) + 'x'],
+  ];
+  document.getElementById('assum-grid').innerHTML = assums.map(([k,v]) =>
+    `<div class="assum-item">${k}: <span>${v}</span></div>`
+  ).join('');
+
+  /* ─ Detail Cards ─ */
+  document.getElementById('detail-per').innerHTML = [
+    ['EPS TTM', eps > 0 ? 'Rp ' + fmt(eps) : '—'],
+    ['PER historis', perH + 'x'],
+    ['PER industri', perInd > 0 ? perInd + 'x' : '—'],
+    ['PER blended', fairPER.toFixed(1) + 'x'],
+    ['PER aktual pasar', perActual > 0 ? perActual.toFixed(1) + 'x' : '—'],
+    ['Harga wajar PER', `<span class="c-blue">Rp ${fmt(wPER)}</span>`],
+    ['vs Pasar', pctBadge(wPER, marketPrice)],
+    ['Benchmark sektor', profile.idxBenchmark || '—'],
+  ].map(([k,v]) => `<div class="dc-row"><span class="dc-key">${k}</span><span class="dc-val">${v}</span></div>`).join('');
+
+  document.getElementById('detail-pbv').innerHTML = [
+    ['BVPS', bvps > 0 ? 'Rp ' + fmt(bvps) : '—'],
+    ['ROE', roe > 0 ? roe.toFixed(1) + '%' : '—'],
+    ['Discount Rate (r)', (r * 100).toFixed(1) + '%'],
+    ['PBV justified ROE', roe > 0 ? (roe/100/r).toFixed(2) + 'x' : '—'],
+    ['PBV user target', pbvT + 'x'],
+    ['PBV blended', fairPBV.toFixed(2) + 'x'],
+    ['PBV aktual pasar', pbvActual > 0 ? pbvActual.toFixed(2) + 'x' : '—'],
+    ['Div Yield', divY > 0 ? divY.toFixed(1) + '%' : '—'],
+    ['Harga wajar PBV', `<span class="c-green">Rp ${fmt(wPBV)}</span>`],
+    ['vs Pasar', pctBadge(wPBV, marketPrice)],
+  ].map(([k,v]) => `<div class="dc-row"><span class="dc-key">${k}</span><span class="dc-val">${v}</span></div>`).join('');
+
+  document.getElementById('detail-dcf').innerHTML = [
+    ['EPS/FCF awal', epsDcf > 0 ? 'Rp ' + fmt(epsDcf) : '—'],
+    ['Growth thn 1–5', g1Input + '%/thn'],
+    ['Growth thn 6–10', g2Input + '%/thn'],
+    ['Terminal growth', (termG * 100).toFixed(2) + '%/thn'],
+    ['Discount rate', rInput + '%'],
+    ['PV Laba (10 thn)', 'Rp ' + fmt(sumPV)],
+    ['Terminal PV', 'Rp ' + fmt(termPV)],
+    ['Graham Number', gn > 0 ? 'Rp ' + fmt(gn) : '—'],
+    ['Harga wajar DCF', `<span class="c-amber">Rp ${fmt(wDCF)}</span>`],
+    ['vs Pasar', pctBadge(wDCF, marketPrice)],
+  ].map(([k,v]) => `<div class="dc-row"><span class="dc-key">${k}</span><span class="dc-val">${v}</span></div>`).join('');
+
+  /* ─ Conclusion Table ─ */
+  const verdict = avg > 0 && marketPrice > 0
+    ? (mos >= mosTarget ? 'BELI / Akumulasi'
+      : mos >= 0 ? 'Akumulasi Bertahap'
+      : mos >= -10 ? 'Hold / Selektif'
+      : mos >= -25 ? 'Pertimbangkan Profit Taking'
+      : 'Hindari / Jual')
+    : 'Lengkapi data';
+
+  const rows = [
+    ['Emiten / Symbol', `${currentQuote?.shortName || '—'} (${currentQuote?.symbol || '—'})`],
+    ['Harga Pasar', 'Rp ' + fmt(marketPrice)],
+    ['Sektor (profil)', profile.label],
+    ['Harga Wajar PER', wPER > 0 ? `Rp ${fmt(wPER)}` : '—'],
+    ['Harga Wajar PBV', wPBV > 0 ? `Rp ${fmt(wPBV)}` : '—'],
+    ['Harga Wajar DCF', wDCF > 0 ? `Rp ${fmt(wDCF)}` : '—'],
+    ['Graham Number', gn > 0 ? `Rp ${fmt(gn)}` : '—'],
+    ['Rata-rata Tertimbang', `Rp ${fmt(avg)}`],
+    ['Bobot Metode', weightStr],
+    ['Margin of Safety', (mos >= 0 ? '+' : '') + mos.toFixed(1) + '%'],
+    ['Target MoS Investor', mosTarget + '%'],
+    ['Skor Valuasi (0-100)', score + '/100 — ' + scoreLabels],
+    ['Strong Buy di bawah', `Rp ${fmt(zoneSB)}`],
+    ['Buy di bawah', `Rp ${fmt(zoneBuy)}`],
+    ['Accumulate di bawah', `Rp ${fmt(zoneAccum)}`],
+    ['Fair Value', `Rp ${fmt(zoneFair)}`],
+    ['TP 1 (+10%)', `Rp ${fmt(zoneTP1)}`],
+    ['TP 2 (+25%)', `Rp ${fmt(zoneTP2)}`],
+    ['TP 3 (+45%)', `Rp ${fmt(zoneTP3)}`],
+    ['Rekomendasi', verdict],
+  ];
+
+  const scoreLabels2 = score >= 80 ? 'Sangat Menarik' : score >= 65 ? 'Menarik — Value Zone' : score >= 50 ? 'Netral — Hati-hati' : score >= 35 ? 'Kurang Menarik' : 'Tidak Menarik — Hindari';
+
+  document.getElementById('conc-table').innerHTML = rows.map(([k, v]) =>
+    `<tr><td>${k}</td><td>${v}</td></tr>`
+  ).join('');
+}
+
+/* ── INIT ── */
+window.addEventListener('load', async () => {
+  /* Apply default sector defaults on load */
+  const profile = SECTOR_PROFILES.BANK;
+  document.getElementById('per-bench').textContent =
+    `IDX Perbankan: wajar ${profile.perLow}–${profile.perHigh}x PER`;
+  document.getElementById('pbv-bench').textContent =
+    `IDX Perbankan: wajar ${profile.pbvLow.toFixed(1)}–${profile.pbvHigh.toFixed(1)}x PBV`;
+  updateWeightDisplay(profile.weights);
+
+  document.getElementById('tickerInput').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const raw = document.getElementById('tickerInput').value.trim();
+    if (!raw) return;
+    if (raw.includes(' ') || /[A-Z][A-Z\s&.-]{3,}/.test(raw)) searchAndFetch();
+    else fetchQuote();
+  });
+
+  try { await fetchQuote(); } catch (e) { console.warn(e); }
+});
+
+window.addEventListener('resize', drawSparkChart);
+</script>
+</body>
+</html>
